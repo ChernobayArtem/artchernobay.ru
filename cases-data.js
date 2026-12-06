@@ -1,4 +1,5 @@
 const CASES=[
+  {slug:'ridey',cat:'mobile',title:'ридэй',sub:'Подарок, который открывается по одному дню',lbg:'#136766',dbg:'#136766',img:'preview/ridey.jpg'},
   {slug:'listy',cat:'mobile',title:'Listy',sub:'Мобильное приложение для совместных покупок',lbg:'#dbeafe',dbg:'#1e3a5f',img:'preview/listy.jpg'},
   {slug:'produktovyy-podhod',cat:'mobile',title:'Продуктовый подход',sub:'Продуктовый подход к дизайну мобильного приложения',lbg:'#dcfce7',dbg:'#14532d',img:'preview/product-approach.jpg'},
   {slug:'aviar',cat:'mobile',title:'Aviar',sub:'Мобильное приложение по покупке авиабилетов',lbg:'#ede9fe',dbg:'#2e1065',img:'preview/aviar.jpg'},

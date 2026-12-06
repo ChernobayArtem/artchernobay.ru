@@ -198,6 +198,11 @@
     .scrub-img.tall{height:auto}
     /* «целиком»: вся картинка влезает в окно без скролла (для обложек) */
     .scrub-img.contain{height:100%;object-fit:contain}
+    /* видео-кейс (моушн): окно по пропорциям ролика — без полей и обрезки; вся
+       колонка не шире окна, чтобы шкала и заголовок стояли по его краям */
+    .scrub.is-video{max-width:min(1160px,calc(60vh * 16 / 9 + 64px))}
+    .scrub.is-video .scrub-window{height:auto;min-height:0;aspect-ratio:16/9;cursor:pointer}
+    .scrub-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 
     /* таймлайн-скруббер: фоны-чипы (низ) ← линия-плейхед (середина) ← подписи (верх) */
     .scrub-bar{margin-top:18px;user-select:none}
@@ -330,6 +335,9 @@
       .sframe{width:min(76vw,46vh);aspect-ratio:1/1;border-radius:28px}
       .scrub{padding:24px 16px 32px}
       .scrub-window{height:50vh}
+      /* на телефоне — вертикальная версия ролика, окно по её пропорциям */
+      .scrub.is-video{max-width:none}
+      .scrub.is-video .scrub-window{aspect-ratio:9/16;width:min(100%,calc(58vh * 9 / 16));margin:0 auto}
       .tl-text{display:none}
       .tl-num{display:inline}
       .fb-hero{height:240px}
@@ -409,6 +417,15 @@
       {label:'Интервью',     w:1.5, slides:[{img:'cases/product-approach/4.jpg'}]},
       {label:'Концепция',    w:2.5, slides:[{img:'cases/product-approach/5.jpg'}]},
       {label:'Дизайн',       w:4.5, t:1.25, slides:[{img:'cases/product-approach/6.jpg'}]},
+    ]},
+    // моушн-кейс: в каждой главе ролик (16:9; на телефоне — вертикальный 9:16 из adaptive/).
+    // dur — длина ролика в секундах: по ней ширина чипа и время главы при автоплее
+    'ridey':{type:'scrubber',link:'https://reday.org',linkText:'Открыть ридэй',groups:[
+      {label:'Идея',        slides:[{vid:'cases/ridey/01-idea.mp4',      poster:'cases/ridey/01-idea.jpg',      mobile:'cases/ridey/adaptive/01-idea.mp4',      mposter:'cases/ridey/adaptive/01-idea.jpg',      dur:17.26}]},
+      {label:'Автор',       slides:[{vid:'cases/ridey/02-author.mp4',    poster:'cases/ridey/02-author.jpg',    mobile:'cases/ridey/adaptive/02-author.mp4',    mposter:'cases/ridey/adaptive/02-author.jpg',    dur:14.63}]},
+      {label:'Отправка',    slides:[{vid:'cases/ridey/03-send.mp4',      poster:'cases/ridey/03-send.jpg',      mobile:'cases/ridey/adaptive/03-send.mp4',      mposter:'cases/ridey/adaptive/03-send.jpg',      dur:10.65}]},
+      {label:'Получатель',  slides:[{vid:'cases/ridey/04-recipient.mp4', poster:'cases/ridey/04-recipient.jpg', mobile:'cases/ridey/adaptive/04-recipient.mp4', mposter:'cases/ridey/adaptive/04-recipient.jpg', dur:16.26}]},
+      {label:'Приватность', slides:[{vid:'cases/ridey/05-privacy.mp4',   poster:'cases/ridey/05-privacy.jpg',   mobile:'cases/ridey/adaptive/05-privacy.mp4',   mposter:'cases/ridey/adaptive/05-privacy.jpg',   dur:8.58}]},
     ]},
     'onboarding-whatsnew':{type:'scrubber',groups:[
       {label:'Обзор',      w:1,   slides:[{img:'cases/onboarding-whatsnew/1.jpg'}]},
@@ -627,7 +644,10 @@
     // вес главы = сколько в ней контента. Задаёт И ширину чипа, И длительность
     // автоплея (выше/длиннее экраны → шире кнопка и дольше показ). Можно указать
     // вручную через g.w (визуально, на глаз); иначе берём число экранов.
-    const weight=g=>g.w??g.slides.length;
+    // Видео-глава (один слайд с vid) весит столько, сколько длится ролик.
+    const vidOf=i=>{const s=groups[i]&&groups[i].slides;return s&&s.length===1&&s[0].vid?s[0]:null;};
+    const weight=g=>g.w??(g.slides.length===1&&g.slides[0].vid?g.slides[0].dur:g.slides.length);
+    if(groups.every((g,i)=>vidOf(i)))sec.classList.add('is-video');
 
     sec.innerHTML=`
       <div class="scrub-head">
@@ -675,7 +695,8 @@
     const PER_UNIT=7500;    // +мс на каждую доп. единицу веса (адаптив по высоте)
     // g.t — необязательный множитель времени: замедлить/ускорить показ главы,
     // НЕ меняя ширину чипа (ширина завязана на weight, скорость — на длительность)
-    const segDur=i=>(VIEW_BASE+(weight(groups[i])-1)*PER_UNIT)*(groups[i].t??1);
+    // у видео-главы время главы — длина ролика
+    const segDur=i=>vidOf(i)?vidOf(i).dur*1000:(VIEW_BASE+(weight(groups[i])-1)*PER_UNIT)*(groups[i].t??1);
     const segCum=[]; let _acc=0;
     for(let i=0;i<N;i++){segCum[i]=_acc;_acc+=segDur(i);}
     const TOTAL=_acc;
@@ -684,7 +705,8 @@
     let autoPlay=false,autoT=0,lastAutoTs=null,displaySeg=0; // displaySeg — текущая глава
     let dwellEnd=-1,dwellI=-1; // отсчёт-пауза между главами
     // пауза-отсчёт перед КАЖДЫМ переключением — 2с (3с было слишком долго)
-    const dwellMsFor=i=>2000;
+    // между роликами — 1с: каждый и так кончается на чистом кадре
+    const dwellMsFor=i=>vidOf(i)?1000:2000;
     function showDwell(ts){
       playhead.classList.add('dwell');
       const bL=bgEls[dwellI],bR=bgEls[dwellI+1];
@@ -724,8 +746,20 @@
           displaySeg=Math.min(N-1,displaySeg+1);
           autoT=segCum[displaySeg];
         }
-        if(lastAutoTs!==null)autoT+=(ts-lastAutoTs);
-        lastAutoTs=ts;
+        if(vidOf(displaySeg)){
+          // видео-глава: часы главы — сам ролик (пока он грузится, линия ждёт)
+          if(active!==displaySeg)drawSeg(displaySeg,0);
+          const v=frontVid();
+          if(v){
+            if(v.paused&&!v.ended)playVid(v);
+            const d=segDur(displaySeg);
+            autoT=segCum[displaySeg]+(v.ended?d:Math.min(d,v.currentTime*1000));
+          }
+          lastAutoTs=ts;
+        }else{
+          if(lastAutoTs!==null)autoT+=(ts-lastAutoTs);
+          lastAutoTs=ts;
+        }
         // конец всего ролика — показать последнюю главу и убрать скраббер
         if(autoT>=TOTAL){
           autoT=TOTAL;displaySeg=N-1;drawSeg(N-1,1);
@@ -744,8 +778,17 @@
       }
       requestAnimationFrame(tickAuto);
     }
-    function startAuto(){autoPlay=true;lastAutoTs=null;updatePlayBtn();requestAnimationFrame(tickAuto);}
-    function pauseAuto(){autoPlay=false;endDwell();updatePlayBtn();}
+    function startAuto(){
+      autoPlay=true;lastAutoTs=null;updatePlayBtn();
+      // ролик запускаем прямо в нажатии — так его точно пустит и браузер телефона
+      if(vidOf(displaySeg)){
+        if(active!==displaySeg)drawSeg(displaySeg,0);
+        const v=frontVid();
+        if(v&&v.paused&&!v.ended)playVid(v);
+      }
+      requestAnimationFrame(tickAuto);
+    }
+    function pauseAuto(){autoPlay=false;endDwell();updatePlayBtn();const v=frontVid();if(v)v.pause();}
     function toggleAuto(){
       if(autoT>=TOTAL){autoT=0;displaySeg=0;lastAutoTs=null;startAuto();}
       else if(autoPlay)pauseAuto();
@@ -791,12 +834,47 @@
     let front=null;
     // прогрев кэша — чтобы при доезде линии до главы картинки уже были загружены
     // (иначе scrollHeight=0 и скролл не успевает включиться)
-    groups.forEach(g=>g.slides.forEach(s=>{const p=new Image();p.src=(s.mobile&&window.innerWidth<=680)?s.mobile:s.img;}));
+    // (у видео-слайда — его обложка; сам ролик грузится, когда глава открыта)
+    groups.forEach(g=>g.slides.forEach(s=>{
+      const narrow=window.innerWidth<=680;
+      const src=s.vid?(narrow&&s.mposter?s.mposter:s.poster):((s.mobile&&narrow)?s.mobile:s.img);
+      if(src){const p=new Image();p.src=src;}
+    }));
+
+    // ролик в слое: один элемент на слой, меняется только src. Без звука и
+    // встроенный в страницу — так браузер разрешает запуск без касания ролика
+    function makeVid(){
+      const v=document.createElement('video');
+      v.className='scrub-vid';
+      v.muted=true;v.defaultMuted=true;v.playsInline=true;
+      v.setAttribute('muted','');v.setAttribute('playsinline','');
+      v.preload='auto';v.disablePictureInPicture=true;
+      return v;
+    }
+    const frontVid=()=>front&&front.vid&&front.vid.parentNode===front?front.vid:null;
+    function playVid(v){
+      const p=v.play();
+      // запуск запрещён (например, режим энергосбережения iPhone) → ▶ снова ждёт нажатия
+      if(p&&p.catch)p.catch(e=>{ if(e&&e.name==='NotAllowedError'&&autoPlay&&frontVid()===v)pauseAuto(); });
+    }
 
     function renderInto(layer,i){
       const g=groups[i], single=g.slides.length===1;
       layer.innerHTML='';
       const narrow=window.innerWidth<=680;
+      const vs=vidOf(i);
+      if(vs){
+        const v=layer.vid||(layer.vid=makeVid());
+        // во время автоплея глава начинается с первого кадра, без вспышки обложки
+        const poster=narrow&&vs.mposter?vs.mposter:vs.poster;
+        if(autoPlay||!poster)v.removeAttribute('poster'); else v.poster=poster;
+        v.src=narrow&&vs.mobile?vs.mobile:vs.vid;   // заново: ролик встаёт на начало
+        v.setAttribute('aria-label',c.title+' — '+g.label);
+        layer.appendChild(v);
+        layer.style.background='';
+        layer.scrollTop=0;
+        return;
+      }
       g.slides.forEach((s,k)=>{
         const im=document.createElement('img');
         im.className='scrub-img';
@@ -817,6 +895,7 @@
       const incoming=(front===layerA)?layerB:layerA;
       renderInto(incoming,i);
       const out=front;
+      if(out&&out.vid)out.vid.pause();
       if(instant){
         if(out){out.style.transition='none';out.classList.remove('front');out.style.transform='';}
         incoming.style.transition='none';incoming.style.transform='';incoming.classList.add('front');
@@ -848,9 +927,11 @@
       if(!fromDrag)placePlayheadGroup(i);
     }
 
-    // клик или скролл колесом по окну с картинкой → пауза автоплея
-    win.addEventListener('pointerdown',()=>{ if(autoPlay)pauseAuto(); },{passive:true});
-    win.addEventListener('wheel',()=>{ if(autoPlay)pauseAuto(); },{passive:true});
+    // клик или скролл колесом по окну с картинкой → пауза автоплея;
+    // по ролику — пуск и пауза, как кнопкой ▶
+    win.addEventListener('pointerdown',()=>{ if(!vidOf(active)&&autoPlay)pauseAuto(); },{passive:true});
+    win.addEventListener('wheel',()=>{ if(!vidOf(active)&&autoPlay)pauseAuto(); },{passive:true});
+    win.addEventListener('click',()=>{ if(vidOf(active))toggleAuto(); });
 
     // драг-скраб мышкой/пальцем по всему таймлайну (клик по чипу = тоже сюда)
     let dragging=false,lastTick=-1,lastClientX=0;
@@ -884,6 +965,7 @@
       const px=xFromClient(lastClientX);
       const i=groupAtX(px);
       autoT=segCum[i];displaySeg=i;
+      if(vidOf(i)&&front)renderInto(front,i);   // ролик главы — с начала
       lastAutoTs=null;
       endDwell(); // отменить отсчёт если был
       updatePlayBtn();
@@ -895,6 +977,7 @@
     function goGroup(i){
       i=Math.max(0,Math.min(N-1,i));
       setGroup(i);
+      if(vidOf(i)&&front)renderInto(front,i);   // ролик главы — с начала
       autoT=segCum[i];displaySeg=i;lastAutoTs=null;
       endDwell();
       updatePlayBtn();
