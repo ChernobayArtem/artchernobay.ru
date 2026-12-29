@@ -371,6 +371,12 @@
   <script>
   /* ===== медиа по кейсам (наполняется по мере готовности) ===== */
   const CASE_MEDIA={
+    'night-post':{type:'stack',frames:[
+      {vid:'cases/night-post/night-post.mp4',poster:'cases/night-post/poster.webp',alt:'Лисёнок-почтальон в ночном почтовом отделении'},
+      {img:'cases/night-post/juniper.webp',alt:'Лисёнок в бирюзовом шарфе',position:'38%'},
+      {img:'cases/night-post/letters.webp',alt:'Письма на столе у окна'},
+      {img:'cases/night-post/postmark.webp',alt:'Письмо с красной печатью в сумке почтальона',position:'70%'},
+    ]},
     'not-a-robot':{type:'stack',frames:[
       {img:'cases/robot/1.jpg'},
       {img:'cases/robot/2.jpg'},
@@ -481,7 +487,8 @@
   /* ===== роутинг ===== */
   const slug=location.hash.slice(1);
   const c=slug?CASES.find(x=>x.slug===slug):null;
-  function gotoCase(s){location.hash=s;location.reload();}
+  function gotoCase(s){location.hash=s;}
+  window.addEventListener('hashchange',()=>location.reload());
 
   if(!c){
     location.href='index.html';
@@ -505,9 +512,10 @@
 
     let framesHTML='';
     frames.forEach((f,i)=>{
+      const alt=f.alt||`${c.title} — кадр ${i+1}`;
       const media=f.vid
-        ? `<video src="${f.vid}" loop muted playsinline preload="metadata"></video>`
-        : `<img src="${f.img}" alt="${c.title} — кадр ${i+1}">`;
+        ? `<video src="${f.vid}"${f.poster?` poster="${f.poster}"`:''} aria-label="${alt}" loop muted playsinline preload="metadata"></video>`
+        : `<img src="${f.img}" alt="${alt}" draggable="false"${f.position?` style="object-position:${f.position} top"`:''}>`;
       framesHTML+=`<div class="sframe" data-i="${i}">${media}</div>`;
     });
 

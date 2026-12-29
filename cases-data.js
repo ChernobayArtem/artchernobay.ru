@@ -5,6 +5,7 @@ const CASES=[
   {slug:'aviar',cat:'mobile',title:'Aviar',sub:'Мобильное приложение по покупке авиабилетов',lbg:'#ede9fe',dbg:'#2e1065',img:'preview/aviar.jpg'},
   {slug:'dryclean',cat:'mobile',title:'DryClean',sub:'Мобильное приложение для сети химчисток',lbg:'#fef3c7',dbg:'#451a03',img:'preview/DryClean.jpg'},
   {slug:'onboarding-whatsnew',cat:'mobile',title:"Onboarding & What's new",sub:'UX/UI-дизайн',lbg:'#fce7f3',dbg:'#500724',img:'preview/onboarding-whatsnew.jpg'},
+  {slug:'night-post',cat:'3d',title:'NIGHT POST',sub:'Диорама',lbg:'#16788b',dbg:'#123548',img:'preview/night-post.webp'},
   {slug:'not-a-robot',cat:'3d',title:'NOT A ROBOT',sub:'Хард-сёрфейс',lbg:'#f1f5f9',dbg:'#0f172a',img:'preview/robot.jpeg'},
   {slug:'not-a-plane',cat:'3d',title:'NOT A PLANE',sub:'Хард-сёрфейс',lbg:'#e0f2fe',dbg:'#082f49',img:'preview/plane.jpeg'},
   {slug:'not-a-flag',cat:'3d',title:'NOT A FLAG',sub:'Пиксель-арт',lbg:'#fff7ed',dbg:'#431407',vid:'preview/flag.mp4',rate:0.7},
