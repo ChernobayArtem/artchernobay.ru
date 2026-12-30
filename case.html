@@ -89,14 +89,16 @@
     }
 
     /* ============ STACK (3D) ============ */
-    .stack{
-      height:calc(100vh - 58px);
-      height:calc(100dvh - 58px);     /* dvh — учитывает адресную строку на мобиле, низ не уезжает за бар */
-      position:relative;display:flex;flex-direction:column;overflow:hidden;
-      touch-action:none;
+    body:has(.stack){
+      height:100vh;height:100dvh;
+      display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
     }
-    .stack-head{position:absolute;top:22px;left:32px;right:32px;z-index:40;pointer-events:none}
-    .stack-head a,.stack-head .case-cat{pointer-events:auto}
+    .stack{
+      height:100%;--frame-radius:clamp(8px,3.5cqmin,24px);
+      position:relative;display:flex;flex-direction:column;overflow:hidden;
+    }
+    .stack-head{padding:22px 32px 0;z-index:40}
+    .stack-head .case-cat{white-space:nowrap}
     .stack-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
     .stack-title{
       font-family:'Space Grotesk',system-ui,sans-serif;
@@ -109,21 +111,28 @@
     }
     .stack-hint i{font-size:14px}
     .stack-stage{
-      position:relative;flex:1;display:flex;align-items:center;justify-content:center;
+      position:relative;flex:1;min-height:0;container-type:size;
+      display:flex;align-items:center;justify-content:center;
       perspective:1400px;
     }
+    /* Одиночное превью целиком, в исходных пропорциях. */
+    .stack-stage>img,.stack-stage>video{
+      max-width:calc(100% - 64px);max-height:calc(100% - 40px);
+      border-radius:var(--frame-radius);box-shadow:var(--shadow-lg);
+    }
+    .stack-gallery .stack-stage{touch-action:none}
+    /* Размер зависит от свободной высоты между заголовком и навигацией. */
     .sframe{
-      position:absolute;width:min(70vw,66vh);aspect-ratio:4/3;
-      border-radius:50px;overflow:hidden;
+      position:absolute;width:min(calc(100% - 96px),108cqh);aspect-ratio:4/3;
+      border-radius:var(--frame-radius);overflow:hidden;
       box-shadow:var(--shadow-lg);
-      transition:transform .55s cubic-bezier(.22,.61,.36,1),opacity .55s ease,border-radius .55s ease;
+      transition:transform .55s cubic-bezier(.22,.61,.36,1),max-height .55s cubic-bezier(.22,.61,.36,1),opacity .55s ease,border-radius .55s ease;
       will-change:transform,opacity;backface-visibility:hidden;
       transform-origin:center center;
     }
+    .sframe:not(:first-child){opacity:0}
     .sframe img,.sframe video{
-      width:100%;height:100%;object-fit:cover;object-position:top;display:block;
-      transform-origin:top center;
-      transition:transform .55s cubic-bezier(.22,.61,.36,1);
+      width:100%;aspect-ratio:inherit;object-fit:cover;object-position:top;display:block;
     }
 
     /* правый столбец точек-индикаторов кадров */
@@ -140,7 +149,7 @@
 
     /* нижняя панель — переход между 3D-кейсами + счётчик */
     .stack-foot{
-      position:absolute;left:0;right:0;bottom:18px;z-index:40;
+      padding:0 12px 18px;z-index:40;
       display:flex;align-items:center;justify-content:center;gap:14px;
       pointer-events:none;
     }
@@ -302,37 +311,18 @@
     }
     .scrub-cta:hover{opacity:.6}
 
-    /* ============ FALLBACK ============ */
-    .fb-hero{
-      width:100%;height:440px;overflow:hidden;
-      display:flex;align-items:center;justify-content:center;transition:background .25s;
-    }
-    .fb-hero img,.fb-hero video{width:100%;height:100%;object-fit:cover;display:block}
-    .fb-hero-lbl{
-      font-family:'Space Grotesk',system-ui,sans-serif;
-      font-size:clamp(24px,6vw,72px);font-weight:700;letter-spacing:-.03em;opacity:.12;
-    }
-    .fb-body{max-width:800px;margin:0 auto;padding:44px 32px 80px}
-    .fb-title{
-      font-family:'Space Grotesk',system-ui,sans-serif;
-      font-size:clamp(30px,5vw,52px);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-bottom:10px;
-    }
-    .fb-sub{font-size:16px;color:var(--muted);line-height:1.7;margin-bottom:36px}
-    .fb-placeholder{
-      font-size:14px;color:var(--muted);text-align:center;padding:52px 24px;
-      border:0.5px dashed var(--border);border-radius:12px;
-    }
-
+    @media(max-width:900px){.stack-hint{display:none}}
     @media(max-width:680px){
       .nav{padding:13px 16px}
       .nav-links{display:none}
       .theme-btn{grid-column:3}
-      .stack-head{left:0;right:0;top:0;padding:16px 16px 30px;background:linear-gradient(var(--bg) 62%,transparent)}
-      .stack-hint{display:none}
-      .stack-dots{right:12px}
-      .stack-foot{bottom:0;flex-wrap:nowrap;gap:8px;padding:18px 12px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 42%)}
+      body:has(.stack) .nav{gap:10px}
+      .stack-head{padding:16px 16px 0}
+      .stack-stage>img,.stack-stage>video{max-width:calc(100% - 32px)}
+      .stack-dots{right:9px}
+      .stack-foot{gap:8px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
       .scase{font-size:11.5px;padding:8px 12px;max-width:38vw}
-      .sframe{width:min(76vw,46vh);aspect-ratio:1/1;border-radius:28px}
+      .sframe{width:min(calc(100% - 52px),81cqh);aspect-ratio:1/1}
       .scrub{padding:24px 16px 32px}
       .scrub-window{height:50vh}
       /* на телефоне — вертикальная версия ролика, окно по её пропорциям */
@@ -340,8 +330,22 @@
       .scrub.is-video .scrub-window{aspect-ratio:9/16;width:min(100%,calc(58vh * 9 / 16));margin:0 auto}
       .tl-text{display:none}
       .tl-num{display:inline}
-      .fb-hero{height:240px}
-      .fb-body{padding:32px 16px 64px}
+    }
+    @media(max-width:360px){
+      .stack-foot{gap:5px;padding-inline:8px}
+      .scase{padding-inline:7px;gap:4px;max-width:44vw}
+      .stack-count{min-width:44px}
+    }
+    @media(max-height:540px) and (orientation:landscape){
+      .stack-head{display:flex;align-items:center;gap:20px;padding-top:8px}
+      .stack-title-row{flex:1;margin:0}
+      .stack-title{font-size:22px}
+      .stack-foot{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+      .stack-stage>img,.stack-stage>video{max-height:calc(100% - 20px)}
+      .sframe{width:min(calc(100% - 96px),122cqh)}
+    }
+    @media(max-height:540px) and (max-width:680px) and (orientation:landscape){
+      .sframe{width:91.5cqh}
     }
   </style>
 </head>
@@ -497,9 +501,8 @@
     document.title=c.title+' — Артём Чернобай';
     const media=CASE_MEDIA[slug];
     const stage=document.getElementById('stage');
-    if(media&&media.type==='stack')      buildStack(c,media.frames,stage);
-    else if(media&&media.type==='scrubber') buildScrubber(c,media.groups,stage,media.link,media.linkText);
-    else                                  buildFallback(c,stage);
+    if(media?.type==='scrubber') buildScrubber(c,media.groups,stage,media.link,media.linkText);
+    else buildStack(c,media?.frames?.length ? media.frames : [c],stage);
   }
 
   /* ============================================================
@@ -507,75 +510,84 @@
      ============================================================ */
   function buildStack(c,frames,stage){
     const cat=c.cat==='mobile'?'Мобилка':'3D · Blender';
+    const gallery=frames.length>1;
     const sec=document.createElement('section');
-    sec.className='stack';
+    sec.className=gallery?'stack stack-gallery':'stack';
 
-    let framesHTML='';
-    frames.forEach((f,i)=>{
-      const alt=f.alt||`${c.title} — кадр ${i+1}`;
+    const framesHTML=frames.map((f,i)=>{
+      const alt=f.alt||(gallery?`${c.title} — кадр ${i+1}`:c.title);
+      const src=theme==='dark'&&f.imgNight?f.imgNight:f.img;
       const media=f.vid
         ? `<video src="${f.vid}"${f.poster?` poster="${f.poster}"`:''} aria-label="${alt}" loop muted playsinline preload="metadata"></video>`
-        : `<img src="${f.img}" alt="${alt}" draggable="false"${f.position?` style="object-position:${f.position} top"`:''}>`;
-      framesHTML+=`<div class="sframe" data-i="${i}">${media}</div>`;
-    });
+        : `<img src="${src}" alt="${alt}" draggable="false"${f.position?` style="object-position:${f.position} top"`:''}>`;
+      return gallery?`<div class="sframe" data-i="${i}">${media}</div>`:media;
+    }).join('');
 
-    // соседние 3D-кейсы для нижней навигации
-    const threeD=CASES.filter(x=>x.cat==='3d');
-    const ti=threeD.findIndex(x=>x.slug===c.slug);
-    const prev=threeD[(ti-1+threeD.length)%threeD.length];
-    const next=threeD[(ti+1)%threeD.length];
+    const projects=CASES.filter(x=>x.cat===c.cat);
+    const ti=projects.findIndex(x=>x.slug===c.slug);
+    const prev=projects[(ti-1+projects.length)%projects.length];
+    const next=projects[(ti+1)%projects.length];
 
     sec.innerHTML=`
       <div class="stack-head">
         <a href="index.html" class="back-btn"><i class="ti ti-arrow-left"></i> Назад</a>
         <div class="stack-title-row">
-          <div class="stack-title">${c.title}</div>
+          <h1 class="stack-title">${c.title}</h1>
           <span class="case-cat">${cat}</span>
         </div>
       </div>
-      <div class="stack-hint"><i class="ti ti-mouse"></i> Колесо или ↑ ↓ — листать рендеры</div>
       <div class="stack-stage" id="stackStage">${framesHTML}</div>
+      ${gallery?`
+      <div class="stack-hint"><i class="ti ti-mouse"></i> Колесо или ↑ ↓ — листать рендеры</div>
       <div class="stack-dots" id="stackDots">
         ${frames.map((f,i)=>`<button class="sdot" data-i="${i}" aria-label="Кадр ${i+1}"></button>`).join('')}
-      </div>
+      </div>`:''}
       <div class="stack-foot">
         <button class="scase scase-prev"><i class="ti ti-chevron-left"></i><span class="scase-label">${prev.title}</span></button>
-        <span class="stack-count" id="stackCount">01 / ${String(frames.length).padStart(2,'0')}</span>
+        ${gallery?`<span class="stack-count" id="stackCount">01 / ${String(frames.length).padStart(2,'0')}</span>`:''}
         <button class="scase scase-next"><span class="scase-label">${next.title}</span><i class="ti ti-chevron-right"></i></button>
       </div>`;
     stage.appendChild(sec);
+    sec.querySelector('.scase-prev').addEventListener('click',()=>gotoCase(prev.slug));
+    sec.querySelector('.scase-next').addEventListener('click',()=>gotoCase(next.slug));
+    const stageEl=sec.querySelector('#stackStage');
+
+    // У одиночного превью нет перелистывания и перехвата жестов.
+    if(!gallery){
+      const f=frames[0], media=stageEl.firstElementChild;
+      if(f.vid){
+        media.muted=true;
+        if(f.rate)media.defaultPlaybackRate=media.playbackRate=f.rate;
+        media.autoplay=true;
+        media.play().catch(()=>{});
+      }else if(f.imgNight){
+        window._onTheme=()=>{media.src=theme==='dark'?f.imgNight:f.img;};
+      }
+      return;
+    }
 
     const els=[...sec.querySelectorAll('.sframe')];
     const dots=[...sec.querySelectorAll('.sdot')];
-    const stageEl=sec.querySelector('#stackStage');
     const countEl=sec.querySelector('#stackCount');
     let active=0,locked=false;
 
     function update(){
-      const S=els[0].offsetHeight||Math.min(window.innerHeight*0.52,window.innerWidth*0.78);
-      const half=S/2, flat=0.11, band=S*flat, edge=10;
+      const S=els[0].firstElementChild.offsetHeight;
+      if(!S)return;
+      // Полосы соседних кадров занимают только свободное место над и под рендером.
+      const half=S/2, room=(stageEl.clientHeight-S)/2, edge=10;
+      const rows=room>=72?2:room>=32?1:0;
+      const band=rows?Math.min(S*0.11,(room-edge)/rows-8):1;
+      const bandRadius=Math.min(8,band*0.18);
       els.forEach((el,i)=>{
         const off=i-active, a=Math.abs(off), dir=off<0?-1:1;
-        let ty,sx,sy,op,z;
-        if(off===0){ty=0;sx=1;sy=1;op=1;z=30;}
-        else{
-          ty=dir*(half+edge+band/2+(a-1)*(band+8));
-          sx=Math.max(0.7,1-a*0.06);
-          sy=flat;
-          op=a===1?0.5:(a===2?0.14:0);
-          z=30-a;
-        }
-        el.style.transform=`translateY(${ty}px) scale(${sx},${sy})`;
-        el.style.opacity=op;
-        el.style.zIndex=z;
-        // контр-масштаб медиа: соседи показывают верхний срез картинки в натуральных
-        // пропорциях (fill по высоте), а не сплющенную целую картинку
-        const m=el.firstElementChild;
-        if(m)m.style.transform=`scaleY(${1/sy})`;
-        // сжатые соседи — скругление-«пилюля»: радиус задаём эллипсом, чтобы после
-        // squish по вертикали концы выглядели полностью закруглёнными, а не обрубком
-        if(off===0)el.style.borderRadius='';
-        else{const rr=band/2;el.style.borderRadius=`${rr}px / ${(rr/sy).toFixed(1)}px`;}
+        const ty=a?dir*(half+edge+band/2+(a-1)*(band+8)):0;
+        // У соседей видна верхняя полоска, само изображение сохраняет высоту.
+        el.style.maxHeight=`${a?band:S}px`;
+        el.style.transform=`translateY(${ty}px) scaleX(${Math.max(0.7,1-a*0.06)})`;
+        el.style.opacity=a>rows?0:[1,0.5,0.14][a];
+        el.style.zIndex=30-a;
+        el.style.borderRadius=a?`${bandRadius}px`:'';
       });
       dots.forEach((d,i)=>d.classList.toggle('active',i===active));
       countEl.textContent=String(active+1).padStart(2,'0')+' / '+String(els.length).padStart(2,'0');
@@ -626,18 +638,7 @@
       else if(e.key==='ArrowUp'){e.preventDefault();go(-1);}
     });
 
-    // навигация между кейсами
-    sec.querySelector('.scase-prev').addEventListener('click',()=>gotoCase(prev.slug));
-    sec.querySelector('.scase-next').addEventListener('click',()=>gotoCase(next.slug));
-
-    window.addEventListener('resize',update);
-    requestAnimationFrame(update);
-    // повторный апдейт после загрузки первого кадра (offsetHeight)
-    if(els[0].querySelector('img')){
-      const im=els[0].querySelector('img');
-      if(im.complete)requestAnimationFrame(update);
-      else im.addEventListener('load',update,{once:true});
-    }
+    new ResizeObserver(update).observe(stageEl);
   }
 
   /* ============================================================
@@ -1001,37 +1002,6 @@
     requestAnimationFrame(()=>setGroup(0));
   }
 
-  /* ============================================================
-     FALLBACK — кейсы без медиа
-     ============================================================ */
-  function buildFallback(c,stage){
-    const cat=c.cat==='mobile'?'Мобилка':'3D · Blender';
-    const hero=document.createElement('div');
-    hero.className='fb-hero';
-    hero.style.background=theme==='dark'?c.dbg:c.lbg;
-    if(c.vid){
-      const v=document.createElement('video');
-      v.src=c.vid;v.autoplay=true;v.loop=true;v.muted=true;v.playsInline=true;
-      if(c.rate){v.defaultPlaybackRate=c.rate;v.playbackRate=c.rate;}
-      hero.appendChild(v);
-    }else if(c.img){
-      const im=document.createElement('img');im.src=c.img;im.alt=c.title;hero.appendChild(im);
-    }else{
-      const l=document.createElement('div');l.className='fb-hero-lbl';l.textContent=c.title;hero.appendChild(l);
-    }
-    const body=document.createElement('div');
-    body.className='fb-body';
-    body.innerHTML=`
-      <a href="index.html" class="back-btn" style="margin-bottom:16px"><i class="ti ti-arrow-left"></i> Назад</a>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;margin-bottom:36px;gap:12px">
-        <h1 class="fb-title" style="margin:0">${c.title}</h1>
-        <span class="case-cat">${cat}</span>
-      </div>
-      <div class="fb-placeholder">Кейс-стади в разработке</div>`;
-    stage.appendChild(hero);
-    stage.appendChild(body);
-    window._onTheme=()=>{hero.style.background=theme==='dark'?c.dbg:c.lbg;};
-  }
   </script>
 </body>
 </html>
