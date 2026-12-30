@@ -15,3 +15,6 @@ cases/**/*.png
 
 # Видео из папки исходников совпадает с опубликованным cases/robot/video.mp4.
 /cases/NOT A ROBOT/video.mp4
+
+# Исходный ролик NOT A PLANE. На сайте используется сжатая копия.
+/cases/NOT A PLANE/Flight.mp4

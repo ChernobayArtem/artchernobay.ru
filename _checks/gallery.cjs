@@ -8,7 +8,7 @@ const {chromium, webkit} = require('playwright');
 const live = process.argv.includes('--live');
 const base = live ? 'https://artchernobay.ru/' : pathToFileURL(resolve('index.html')).href;
 const expected = {
-  'japan-vibe': 7, 'night-post': 4, 'not-a-robot': 7, 'not-a-plane': 6,
+  'japan-vibe': 7, 'night-post': 4, 'not-a-robot': 7, 'not-a-plane': 7,
   'not-a-flag': 4, 'not-a-house': 7, ruins: 5, 'coffee-shop': 4,
   presents: 3, 'hawaiian-island': 6, 'forest-road': 6, donuts: 3
 };
