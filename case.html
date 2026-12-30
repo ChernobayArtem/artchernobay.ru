@@ -113,7 +113,6 @@
     .stack-stage{
       position:relative;flex:1;min-height:0;container-type:size;
       display:flex;align-items:center;justify-content:center;
-      perspective:1400px;
     }
     /* Одиночное превью целиком, в исходных пропорциях. */
     .stack-stage>img,.stack-stage>video{
@@ -121,19 +120,22 @@
       border-radius:var(--frame-radius);box-shadow:var(--shadow-lg);
     }
     .stack-gallery .stack-stage{touch-action:none}
-    /* Рамка обрезает кадр по высоте. У медиа внутри всегда полный размер. */
+    /* Тень остаётся под галереей, без перерисовки размытия на каждом шаге. */
+    .stack-gallery .stack-stage::before{
+      content:'';position:absolute;width:var(--frame-width);height:var(--frame-height);
+      border-radius:var(--frame-radius);box-shadow:var(--shadow-lg);pointer-events:none;
+    }
     .sframe{
-      position:absolute;inset:0;margin:auto;
+      position:absolute;top:50%;left:0;right:0;margin-inline:auto;
       width:var(--frame-width);height:var(--frame-height);
-      border-radius:var(--frame-radius);overflow:hidden;
-      box-shadow:var(--shadow-lg);
-      transition:transform .55s cubic-bezier(.22,.61,.36,1),height .55s cubic-bezier(.22,.61,.36,1),opacity .55s ease,border-radius .55s ease;
-      will-change:transform,opacity;backface-visibility:hidden;
-      transform-origin:center center;
+      transform-origin:top center;
+      border-radius:var(--frame-radius);
+      will-change:transform,opacity;
     }
     .sframe:not(:first-child){opacity:0}
     .sframe img,.sframe video{
       width:100%;height:var(--frame-height);object-fit:cover;object-position:top;display:block;
+      will-change:transform;
     }
 
     /* правый столбец точек-индикаторов кадров */
@@ -574,85 +576,143 @@
     const els=[...sec.querySelectorAll('.sframe')];
     const dots=[...sec.querySelectorAll('.sdot')];
     const countEl=sec.querySelector('#stackCount');
-    let active=0,locked=false;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const videos=els.map(el=>el.querySelector('video'));
+    let active=0,poses=[],current,animation=0,frameHeight;
+    let stageWidth,stageHeight;
 
-    function update(){
-      // В Safari размеры свёрнутого кадра нельзя брать за основу для следующего.
-      // Вся геометрия зависит только от свободного места между шапкой и кнопками.
+    // Меряем только сцену и только при изменении её размеров.
+    function layout(){
       const {clientWidth:w,clientHeight:h}=stageEl;
-      if(!w||!h)return;
+      if(!w||!h||(stageWidth===w&&stageHeight===h))return;
+      stageWidth=w;
+      stageHeight=h;
       const narrow=w<=680, ratio=narrow?mobileRatio:4/3;
       const compact=h<400;
       const heightLimit=compact?Math.min(h*0.915,h-40):h*0.81;
       const S=Math.max(1,Math.floor(Math.min((w-(narrow?52:96))/ratio,heightLimit)));
+      frameHeight=S;
       stageEl.style.setProperty('--frame-width',Math.round(S*ratio)+'px');
       stageEl.style.setProperty('--frame-height',S+'px');
-      // Полосы соседних кадров занимают только свободное место над и под рендером.
-      const half=S/2, room=(h-S)/2, edge=compact?5:10, gap=compact?4:8;
+      const room=(h-S)/2, edge=compact?5:10, gap=compact?4:8;
       const rows=room>=72?2:1;
       const band=Math.max(1,Math.min(S*0.11,(room-edge)/rows-gap));
-      const bandRadius=Math.min(8,band*0.18);
-      els.forEach((el,i)=>{
-        const off=i-active, a=Math.abs(off), dir=off<0?-1:1;
-        const ty=a?dir*(half+edge+band/2+(a-1)*(band+gap)):0;
-        // У соседей видна верхняя полоска, само изображение сохраняет высоту.
-        el.style.height=`${a?band:S}px`;
-        el.style.transform=`translateY(${ty}px) scaleX(${Math.max(0.7,1-a*0.06)})`;
-        el.style.opacity=a>rows?0:[1,0.5,0.14][a];
-        el.style.zIndex=30-a;
-        el.style.borderRadius=a?`${bandRadius}px`:'';
-      });
-      dots.forEach((d,i)=>d.classList.toggle('active',i===active));
-      countEl.textContent=String(active+1).padStart(2,'0')+' / '+String(els.length).padStart(2,'0');
-      // видео: играем активное, остальные пауза
-      els.forEach((el,i)=>{
-        const v=el.querySelector('video');
-        if(!v)return;
-        if(i===active){
-          const tryPlay=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{});};
-          tryPlay();
-          if(v.readyState<3)v.addEventListener('canplay',()=>{if(active===i)tryPlay();},{once:true});
-        }else v.pause();
-      });
-    }
-    function go(d){
-      const n=Math.max(0,Math.min(els.length-1,active+d));
-      if(n===active)return;
-      active=n;update();
+      const radius=parseFloat(getComputedStyle(els[0]).borderTopLeftRadius);
+      poses=els.map((_,i)=>els.map((_,j)=>{
+        const d=Math.abs(j-i);
+        // Дальние кадры раскрываются от края стопки, не заезжая на навигацию.
+        const height=d>rows?0:d?band:S;
+        const offset=S/2+edge+Math.min(d-1,rows)*(band+gap)+height/2;
+        return {
+          y:Math.sign(j-i)*offset, scale:Math.max(0.7,1-d*0.06), height,
+          alpha:d>rows?0:[1,0.5,0.14][d], r:d?Math.min(8,band*0.18):radius
+        };
+      }));
+      cancelAnimationFrame(animation);
+      animation=0;
+      delete stageEl.dataset.moving;
+      paint(poses[active]);
     }
 
-    // колесо
+    // Сдвиг и видимая высота меняются синхронно. Вся картинка масштабируется
+    // равномерно, а обрезка сохраняет зазор между соседями на всём пути.
+    function paint(states){
+      current=states;
+      states.forEach(({y,scale,height,alpha,r},i)=>{
+        const el=els[i];
+        el.style.transform=`translate3d(0,${y-height/2}px,0) scale(${scale})`;
+        el.style.clipPath=`inset(0 0 ${Math.max(0,frameHeight-height/scale)}px round ${r/scale}px)`;
+        el.style.opacity=alpha;
+      });
+    }
+
+    function select(index){
+      const target=poses[index];
+      if(!target||index===active)return;
+      active=index;
+      dots.forEach((dot,i)=>dot.classList.toggle('active',i===active));
+      countEl.textContent=String(active+1).padStart(2,'0')+' / '+String(els.length).padStart(2,'0');
+      videos.forEach((video,i)=>{
+        if(!video)return;
+        if(i===active)video.play().catch(()=>{});
+        else video.pause();
+      });
+
+      // При развороте берём фактически показанное положение, без очереди переходов.
+      cancelAnimationFrame(animation);
+      const from=current, start=performance.now();
+      const duration=220+180*(1-from[index].height/frameHeight);
+      function tick(now){
+        const t=Math.max(0,(now-start)/duration);
+        if(t>=1||reduced.matches){
+          paint(target);
+          animation=0;
+          delete stageEl.dataset.moving;
+          return;
+        }
+        const k=1-(1-t)**3*(1+2*t);
+        const mix=(a,b)=>a+(b-a)*k;
+        paint(from.map((a,i)=>{
+          const b=target[i];
+          return {y:mix(a.y,b.y),scale:mix(a.scale,b.scale),height:mix(a.height,b.height),
+                  alpha:mix(a.alpha,b.alpha),r:mix(a.r,b.r)};
+        }));
+        animation=requestAnimationFrame(tick);
+      }
+      stageEl.dataset.moving='';
+      if(reduced.matches)tick(start);
+      else animation=requestAnimationFrame(tick);
+    }
+    function go(d){select(active+d);}
+
+    // У мыши каждый щелчок отдельный. У трекпада объединяем мелкие события
+    // одного жеста и отбрасываем затухающий хвост, но сразу принимаем разворот.
+    let lastTime=-Infinity,lastDelta=0,lastStep=-Infinity,travel=0,stepped=false;
     stageEl.addEventListener('wheel',e=>{
+      const mode=e.deltaMode, delta=e.deltaY, amount=Math.abs(delta);
+      if(e.ctrlKey||!delta||Math.abs(e.deltaX)>amount)return;
       e.preventDefault();
-      if(locked)return;
-      if(Math.abs(e.deltaY)<8)return;
-      locked=true;
-      go(e.deltaY>0?1:-1);
-      setTimeout(()=>locked=false,480);
+      const now=performance.now(), elapsed=now-lastTime;
+      const notch=mode!==0||(delta===lastDelta&&(amount>=80||(elapsed>=35&&amount>=4)));
+      const newGesture=elapsed>110||delta*lastDelta<=0||(elapsed>50&&amount>=6);
+      const accelerating=now-lastStep>140&&amount>=8&&amount>Math.abs(lastDelta)*1.5;
+      if(newGesture||accelerating||notch){travel=0;stepped=false;}
+      lastTime=now;
+      lastDelta=delta;
+      travel+=amount;
+      if(notch||(!stepped&&travel>=4)){
+        go(Math.sign(delta));
+        lastStep=now;
+        stepped=true;
+      }
     },{passive:false});
 
-    // драг вертикальный
-    let dy0=null;
-    stageEl.addEventListener('pointerdown',e=>{dy0=e.clientY;stageEl.setPointerCapture(e.pointerId);});
-    stageEl.addEventListener('pointermove',e=>{
-      if(dy0===null)return;
-      const d=e.clientY-dy0;
-      if(Math.abs(d)>55){go(d<0?1:-1);dy0=e.clientY;}
+    // Один свайп — один шаг. Обратное движение можно начать, не отпуская палец.
+    let dy0=null,dragDir=0;
+    stageEl.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      dy0=e.clientY;dragDir=0;stageEl.setPointerCapture(e.pointerId);
     });
-    stageEl.addEventListener('pointerup',()=>dy0=null);
+    stageEl.addEventListener('pointermove',e=>{
+      if(dy0===null||!e.isPrimary)return;
+      const d=dy0-e.clientY;
+      if(d*dragDir>0)dy0=e.clientY;
+      else if(Math.abs(d)>55){dragDir=Math.sign(d);go(dragDir);dy0=e.clientY;}
+    });
+    stageEl.addEventListener('lostpointercapture',()=>dy0=null);
     stageEl.addEventListener('pointercancel',()=>dy0=null);
 
-    // точки
-    dots.forEach(d=>d.addEventListener('click',()=>{active=+d.dataset.i;update();}));
+    dots.forEach((d,i)=>d.addEventListener('click',()=>select(i)));
 
-    // клавиатура
     window.addEventListener('keydown',e=>{
       if(e.key==='ArrowDown'){e.preventDefault();go(1);}
       else if(e.key==='ArrowUp'){e.preventDefault();go(-1);}
     });
 
-    update();
-    new ResizeObserver(update).observe(stageEl);
+    layout();
+    dots[0].classList.add('active');
+    videos[0]?.play().catch(()=>{});
+    new ResizeObserver(layout).observe(stageEl);
   }
 
   /* ============================================================
