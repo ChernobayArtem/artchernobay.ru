@@ -121,18 +121,19 @@
       border-radius:var(--frame-radius);box-shadow:var(--shadow-lg);
     }
     .stack-gallery .stack-stage{touch-action:none}
-    /* Размер зависит от свободной высоты между заголовком и навигацией. */
+    /* Рамка обрезает кадр по высоте. У медиа внутри всегда полный размер. */
     .sframe{
-      position:absolute;width:min(calc(100% - 96px),108cqh);aspect-ratio:4/3;
+      position:absolute;inset:0;margin:auto;
+      width:var(--frame-width);height:var(--frame-height);
       border-radius:var(--frame-radius);overflow:hidden;
       box-shadow:var(--shadow-lg);
-      transition:transform .55s cubic-bezier(.22,.61,.36,1),max-height .55s cubic-bezier(.22,.61,.36,1),opacity .55s ease,border-radius .55s ease;
+      transition:transform .55s cubic-bezier(.22,.61,.36,1),height .55s cubic-bezier(.22,.61,.36,1),opacity .55s ease,border-radius .55s ease;
       will-change:transform,opacity;backface-visibility:hidden;
       transform-origin:center center;
     }
     .sframe:not(:first-child){opacity:0}
     .sframe img,.sframe video{
-      width:100%;aspect-ratio:inherit;object-fit:cover;object-position:top;display:block;
+      width:100%;height:var(--frame-height);object-fit:cover;object-position:top;display:block;
     }
 
     /* правый столбец точек-индикаторов кадров */
@@ -322,7 +323,6 @@
       .stack-dots{right:9px}
       .stack-foot{gap:8px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
       .scase{font-size:11.5px;padding:8px 12px;max-width:38vw}
-      .sframe{width:min(calc(100% - 52px),81cqh);aspect-ratio:1/1}
       .scrub{padding:24px 16px 32px}
       .scrub-window{height:50vh}
       /* на телефоне — вертикальная версия ролика, окно по её пропорциям */
@@ -342,10 +342,6 @@
       .stack-title{font-size:22px}
       .stack-foot{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
       .stack-stage>img,.stack-stage>video{max-height:calc(100% - 20px)}
-      .sframe{width:min(calc(100% - 96px),122cqh)}
-    }
-    @media(max-height:540px) and (max-width:680px) and (orientation:landscape){
-      .sframe{width:91.5cqh}
     }
   </style>
 </head>
@@ -375,6 +371,15 @@
   <script>
   /* ===== медиа по кейсам (наполняется по мере готовности) ===== */
   const CASE_MEDIA={
+    'japan-vibe':{type:'stack',mobileRatio:5/4,frames:[
+      {vid:'cases/japan-vibe/yugure.mp4',poster:'cases/japan-vibe/poster.webp',alt:'Сумерки над японской диорамой с замком, сакурой и поездом',position:'center'},
+      {img:'cases/japan-vibe/01-enoden.webp',alt:'Поезд Энодэн на эстакаде над прудом с карпом кои',position:'46%'},
+      {img:'cases/japan-vibe/02-nara.webp',alt:'Два оленя у ворот тории под цветущей сакурой',position:'75%'},
+      {img:'cases/japan-vibe/03-sika.webp',alt:'Пятнистый олень на поляне у ворот',position:'35%'},
+      {img:'cases/japan-vibe/04-osaka.webp',alt:'Замок Осаки на закате',position:'42%'},
+      {img:'cases/japan-vibe/05-shachi.webp',alt:'Золотые украшения и фонари на крыше замка',position:'39%'},
+      {img:'cases/japan-vibe/06-mizu.webp',alt:'Ночной поезд и карпы кои в воде',position:'45%'},
+    ]},
     'night-post':{type:'stack',frames:[
       {vid:'cases/night-post/night-post.mp4',poster:'cases/night-post/poster.webp',alt:'Лисёнок-почтальон в ночном почтовом отделении'},
       {img:'cases/night-post/juniper.webp',alt:'Лисёнок в бирюзовом шарфе',position:'38%'},
@@ -502,13 +507,13 @@
     const media=CASE_MEDIA[slug];
     const stage=document.getElementById('stage');
     if(media?.type==='scrubber') buildScrubber(c,media.groups,stage,media.link,media.linkText);
-    else buildStack(c,media?.frames?.length ? media.frames : [c],stage);
+    else buildStack(c,media?.frames?.length ? media.frames : [c],stage,media?.mobileRatio);
   }
 
   /* ============================================================
      ВЕРТИКАЛЬНЫЙ СТЕК (3D)
      ============================================================ */
-  function buildStack(c,frames,stage){
+  function buildStack(c,frames,stage,mobileRatio=1){
     const cat=c.cat==='mobile'?'Мобилка':'3D · Blender';
     const gallery=frames.length>1;
     const sec=document.createElement('section');
@@ -518,7 +523,7 @@
       const alt=f.alt||(gallery?`${c.title} — кадр ${i+1}`:c.title);
       const src=theme==='dark'&&f.imgNight?f.imgNight:f.img;
       const media=f.vid
-        ? `<video src="${f.vid}"${f.poster?` poster="${f.poster}"`:''} aria-label="${alt}" loop muted playsinline preload="metadata"></video>`
+        ? `<video src="${f.vid}"${f.poster?` poster="${f.poster}"`:''}${f.position?` style="object-position:${f.position}"`:''} aria-label="${alt}" loop muted playsinline preload="metadata"></video>`
         : `<img src="${src}" alt="${alt}" draggable="false"${f.position?` style="object-position:${f.position} top"`:''}>`;
       return gallery?`<div class="sframe" data-i="${i}">${media}</div>`:media;
     }).join('');
@@ -572,18 +577,26 @@
     let active=0,locked=false;
 
     function update(){
-      const S=els[0].firstElementChild.offsetHeight;
-      if(!S)return;
+      // В Safari размеры свёрнутого кадра нельзя брать за основу для следующего.
+      // Вся геометрия зависит только от свободного места между шапкой и кнопками.
+      const {clientWidth:w,clientHeight:h}=stageEl;
+      if(!w||!h)return;
+      const narrow=w<=680, ratio=narrow?mobileRatio:4/3;
+      const compact=h<400;
+      const heightLimit=compact?Math.min(h*0.915,h-40):h*0.81;
+      const S=Math.max(1,Math.floor(Math.min((w-(narrow?52:96))/ratio,heightLimit)));
+      stageEl.style.setProperty('--frame-width',Math.round(S*ratio)+'px');
+      stageEl.style.setProperty('--frame-height',S+'px');
       // Полосы соседних кадров занимают только свободное место над и под рендером.
-      const half=S/2, room=(stageEl.clientHeight-S)/2, edge=10;
-      const rows=room>=72?2:room>=32?1:0;
-      const band=rows?Math.min(S*0.11,(room-edge)/rows-8):1;
+      const half=S/2, room=(h-S)/2, edge=compact?5:10, gap=compact?4:8;
+      const rows=room>=72?2:1;
+      const band=Math.max(1,Math.min(S*0.11,(room-edge)/rows-gap));
       const bandRadius=Math.min(8,band*0.18);
       els.forEach((el,i)=>{
         const off=i-active, a=Math.abs(off), dir=off<0?-1:1;
-        const ty=a?dir*(half+edge+band/2+(a-1)*(band+8)):0;
+        const ty=a?dir*(half+edge+band/2+(a-1)*(band+gap)):0;
         // У соседей видна верхняя полоска, само изображение сохраняет высоту.
-        el.style.maxHeight=`${a?band:S}px`;
+        el.style.height=`${a?band:S}px`;
         el.style.transform=`translateY(${ty}px) scaleX(${Math.max(0.7,1-a*0.06)})`;
         el.style.opacity=a>rows?0:[1,0.5,0.14][a];
         el.style.zIndex=30-a;
@@ -638,6 +651,7 @@
       else if(e.key==='ArrowUp'){e.preventDefault();go(-1);}
     });
 
+    update();
     new ResizeObserver(update).observe(stageEl);
   }
 

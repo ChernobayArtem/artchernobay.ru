@@ -7,3 +7,8 @@ cases/**/*.png
 /preview/NightPost-Cover.png
 /cases/NIGHT POST/NightPost-Master.mov
 /cases/NIGHT POST/NightPost.mp4
+
+# Исходные обложки и ролик JAPAN VIBE.
+/preview/JAPAN VIBE_light.png
+/preview/JAPAN VIBE_night.png
+/cases/JAPAN VIBE/Yugure.mp4
