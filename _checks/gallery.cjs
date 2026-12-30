@@ -109,6 +109,27 @@ async function checkMotion(page, count) {
   });
   assert.deepEqual(steps, [1,0,2,0]);
   await checkFrame(page,0,count);
+
+  // Подставляем один поздний кадр, не блокируя браузер тяжёлой работой.
+  const firstStep = await page.evaluate(() => {
+    const stage = document.querySelector('.stack-stage');
+    const before = window.visibleFrames();
+    const raf = window.requestAnimationFrame;
+    let tick;
+    try {
+      window.requestAnimationFrame = fn => { tick=fn; return 0; };
+      stage.dispatchEvent(new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true}));
+    } finally {
+      window.requestAnimationFrame = raf;
+    }
+    tick(performance.now()+120);
+    const after = window.visibleFrames();
+    return (after[1].h-before[1].h)/(before[0].h-before[1].h);
+  });
+  assert.ok(firstStep > 0 && firstStep < 0.12, 'Скачок после задержки отрисовки');
+  await checkFrame(page,1,count);
+  await page.keyboard.press('ArrowUp');
+  await checkFrame(page,0,count);
 }
 
 async function run(engine) {
