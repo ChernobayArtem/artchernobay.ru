@@ -321,6 +321,7 @@
     .case-card{background:var(--card);border:0.5px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .2s ease,border-color .15s,box-shadow .2s}
     .case-card:hover{transform:translateY(-5px);border-color:var(--border-hover)}
     .case-preview{height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+    .case-preview-wide{width:100%;height:auto;max-height:300px;aspect-ratio:4/3}
     .case-preview img,.case-preview video{transition:transform .4s ease;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.12)}
     .case-card:hover .case-preview img,.case-card:hover .case-preview video{transform:scale(1)}
     /* Forest Road: автоматический цикл день↔ночь */
@@ -719,7 +720,7 @@ let loadedCount=0;     // сколько уже показано
 
 function makeCard(c,tab,delay){
   return `<div class="case-card reveal" style="transition-delay:${delay}s" onclick="openCase('${c.slug}')">
-    <div class="case-preview" style="background:${theme==='dark'?c.dbg:c.lbg}">
+    <div class="case-preview${c.wide?' case-preview-wide':''}" style="background:${theme==='dark'?c.dbg:c.lbg}">
       ${c.vid?`<video src="${c.vid}" autoplay loop muted playsinline preload="auto"${c.rate?` data-rate="${c.rate}"`:''} style="width:100%;height:100%;object-fit:cover;display:block;"></video>`:c.imgNight?`<img src="${c.img}" alt="${c.title}" class="rd-img rd-day"><img src="${c.imgNight}" alt="" aria-hidden="true" class="rd-img rd-night">`:c.img?`<img src="${c.img}" alt="${c.title}" style="width:100%;height:100%;object-fit:cover;display:block;">`:`<span class="case-preview-lbl" style="color:${theme==='dark'?'rgba(255,255,255,0.18)':'rgba(0,0,0,0.13)'}">${c.title.toUpperCase()}</span>`}
     </div>
     <div class="case-info">

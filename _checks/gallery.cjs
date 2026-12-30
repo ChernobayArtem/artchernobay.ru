@@ -7,7 +7,11 @@ const {chromium, webkit} = require('playwright');
 
 const live = process.argv.includes('--live');
 const base = live ? 'https://artchernobay.ru/' : pathToFileURL(resolve('index.html')).href;
-const expected = {'night-post': 4, 'not-a-robot': 7, 'not-a-house': 7, 'japan-vibe': 7};
+const expected = {
+  'japan-vibe': 7, 'night-post': 4, 'not-a-robot': 7, 'not-a-plane': 6,
+  'not-a-flag': 4, 'not-a-house': 7, ruins: 5, 'coffee-shop': 4,
+  presents: 3, 'hawaiian-island': 6, 'forest-road': 6, donuts: 3
+};
 
 // Рамка сохраняет полную высоту. Измеряем часть, которую открывает clip-path.
 function visibleFrames() {
@@ -60,12 +64,17 @@ async function checkMotion(page, count) {
   // Замеряем промежуточные кадры. Проверки конечного размера недостаточно.
   await page.evaluate(() => {
     window.samples = [];
-    const stage = document.querySelector('.stack-stage').getBoundingClientRect();
+    const container = document.querySelector('.stack-stage');
+    const stage = container.getBoundingClientRect();
     function sample() {
       const frames = window.visibleFrames();
       const [a,b] = frames;
       const inside = frames.every(f => f.opacity === 0 || (f.top >= stage.top-1 && f.bottom <= stage.bottom+1));
-      window.samples.push([a.top,a.bottom,b.top,b.bottom,b.h,inside]);
+      const clear = ['::before','::after'].every(pseudo => {
+        const style = getComputedStyle(container,pseudo);
+        return style.content === 'none' || style.content === 'normal' || style.display === 'none';
+      });
+      window.samples.push([a.top,a.bottom,b.top,b.bottom,b.h,inside,clear]);
       window.sampling = requestAnimationFrame(sample);
     }
     sample();
@@ -77,6 +86,7 @@ async function checkMotion(page, count) {
     return window.samples;
   });
   const gap = samples[0][2] - samples[0][1];
+  assert.ok(samples.every(s => s[6]), 'При прокрутке осталась неподвижная подложка');
   assert.ok(samples.every(s => s[5]), 'Полоса попала на заголовок или кнопки');
   assert.ok(samples.some(s => s[4] > samples[0][4]+1 && s[4] < samples.at(-1)[4]-1),
     'Пропущена анимация');

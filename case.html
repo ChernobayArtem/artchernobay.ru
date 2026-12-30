@@ -120,11 +120,6 @@
       border-radius:var(--frame-radius);box-shadow:var(--shadow-lg);
     }
     .stack-gallery .stack-stage{touch-action:none}
-    /* Тень остаётся под галереей, без перерисовки размытия на каждом шаге. */
-    .stack-gallery .stack-stage::before{
-      content:'';position:absolute;width:var(--frame-width);height:var(--frame-height);
-      border-radius:var(--frame-radius);box-shadow:var(--shadow-lg);pointer-events:none;
-    }
     .sframe{
       position:absolute;top:50%;left:0;right:0;margin-inline:auto;
       width:var(--frame-width);height:var(--frame-height);
@@ -388,23 +383,76 @@
       {img:'cases/night-post/letters.webp',alt:'Письма на столе у окна'},
       {img:'cases/night-post/postmark.webp',alt:'Письмо с красной печатью в сумке почтальона',position:'70%'},
     ]},
-    'not-a-robot':{type:'stack',frames:[
-      {img:'cases/robot/1.jpg'},
-      {img:'cases/robot/2.jpg'},
-      {img:'cases/robot/3.jpg'},
-      {img:'cases/robot/4.jpg'},
-      {img:'cases/robot/5.jpg'},
-      {img:'cases/robot/6.jpg'},
-      {vid:'cases/robot/video.mp4'},
+    'not-a-robot':{type:'stack',mobileRatio:4/3,frames:[
+      {img:'cases/3d/not-a-robot/robot.webp',alt:'Зелёный робот в полный рост на синем фоне'},
+      {img:'cases/3d/not-a-robot/arm.webp',alt:'Робот с поднятым манипулятором',position:'61%'},
+      {img:'cases/3d/not-a-robot/claw.webp',alt:'Механический захват и шарниры манипулятора'},
+      {img:'cases/3d/not-a-robot/lens.webp',alt:'Объектив и пиксельная наклейка на корпусе робота'},
+      {img:'cases/3d/not-a-robot/rear-view.webp',alt:'Металлическая обшивка робота со спины'},
+      {img:'cases/3d/not-a-robot/side-view.webp',alt:'Робот в три четверти'},
+      {vid:'cases/robot/video.mp4',poster:'cases/3d/not-a-robot/robot.webp',alt:'Зелёный робот в движении'},
     ]},
-    'not-a-house':{type:'stack',frames:[
-      {img:'cases/not-a-house/1.webp'},
-      {img:'cases/not-a-house/2.webp'},
-      {img:'cases/not-a-house/3.webp'},
-      {img:'cases/not-a-house/4.webp'},
-      {img:'cases/not-a-house/5.webp'},
-      {img:'cases/not-a-house/6.webp'},
-      {img:'cases/not-a-house/7.webp'},
+    'not-a-plane':{type:'stack',mobileRatio:4/3,frames:[
+      {img:'cases/3d/not-a-plane/biplane.webp',alt:'Бирюзовый биплан с жёлтыми крыльями'},
+      {img:'cases/3d/not-a-plane/engine.webp',alt:'Воздушный винт и цилиндры двигателя'},
+      {img:'cases/3d/not-a-plane/cockpit.webp',alt:'Кабина пилота с приборами и рычагами'},
+      {img:'cases/3d/not-a-plane/tail.webp',alt:'Пиксельные рисунки на хвосте самолёта'},
+      {img:'cases/3d/not-a-plane/front-view.webp',alt:'Вид на биплан спереди'},
+      {img:'cases/3d/not-a-plane/wings.webp',alt:'Два яруса крыльев биплана сверху'},
+    ]},
+    'not-a-flag':{type:'stack',mobileRatio:4/3,frames:[
+      {img:'cases/3d/not-a-flag/flag.webp',alt:'Чёрный флаг с пиксельным рисунком на зелёном фоне'},
+      {img:'cases/3d/not-a-flag/fabric.webp',alt:'Складки ткани и пиксельный персонаж крупным планом'},
+      {img:'cases/3d/not-a-flag/side-view.webp',alt:'Изгиб полотна при взгляде сбоку'},
+      {vid:'preview/flag.mp4',poster:'preview/not-a-flag.webp',rate:0.7,alt:'Флаг развевается на ветру'},
+    ]},
+    'not-a-house':{type:'stack',mobileRatio:5/4,frames:[
+      {img:'cases/3d/not-a-house/house.webp',alt:'Парящая станция с неоновыми вывесками и красной машиной'},
+      {img:'cases/3d/not-a-house/terrace.webp',alt:'Верхняя терраса и светящиеся вывески'},
+      {img:'cases/3d/not-a-house/stairs.webp',alt:'Лестница между уровнями станции'},
+      {img:'cases/3d/not-a-house/station.webp',alt:'Центральная площадка и неоновая вывеска'},
+      {img:'cases/3d/not-a-house/side-view.webp',alt:'Станция со стороны задней террасы'},
+      {img:'cases/3d/not-a-house/top-view.webp',alt:'Крыши и площадка для машины сверху'},
+      {img:'cases/3d/not-a-house/car.webp',alt:'Красная машина у дорожного указателя'},
+    ]},
+    'ruins':{type:'stack',mobileRatio:4/3,frames:[
+      {img:'cases/3d/ruins/ruins.webp',alt:'Каменные руины на островке с пальмами и водопадом'},
+      {img:'cases/3d/ruins/gateway.webp',alt:'Каменные ворота с вьющимися растениями'},
+      {img:'cases/3d/ruins/waterfall.webp',alt:'Подсвеченный водопад под каменным мостом'},
+      {img:'cases/3d/ruins/runes.webp',alt:'Зелёные светящиеся символы у лестницы'},
+      {img:'cases/3d/ruins/steps.webp',alt:'Ступени к древним воротам сверху'},
+    ]},
+    'coffee-shop':{type:'stack',mobileRatio:4/3,frames:[
+      {img:'cases/3d/coffee-shop/coffee-shop.webp',alt:'Миниатюрная кофейня с чашкой на крыше'},
+      {img:'cases/3d/coffee-shop/cup.webp',alt:'Белая кофейная чашка над вывеской'},
+      {img:'cases/3d/coffee-shop/street-view.webp',alt:'Фасад кофейни с освещёнными окнами'},
+      {img:'cases/3d/coffee-shop/lantern.webp',alt:'Уличный фонарь на фоне букв вывески'},
+    ]},
+    'presents':{type:'stack',mobileRatio:4/3,frames:[
+      {img:'cases/3d/presents/presents.webp',alt:'Шесть разноцветных подарков с бантами'},
+      {img:'cases/3d/presents/blue-ribbon.webp',alt:'Голубая лента на сиреневой коробке'},
+      {img:'cases/3d/presents/top-view.webp',alt:'Подарочные коробки сверху'},
+    ]},
+    'hawaiian-island':{type:'stack',mobileRatio:4/3,frames:[
+      {img:'cases/3d/hawaiian-island/island.webp',alt:'Песчаный остров с пальмами и красным фургоном'},
+      {img:'cases/3d/hawaiian-island/camper.webp',alt:'Красный фургон между пальмами и досками для сёрфинга'},
+      {img:'cases/3d/hawaiian-island/surfboards.webp',alt:'Доски для сёрфинга на крыше фургона и у двери'},
+      {img:'cases/3d/hawaiian-island/guitar.webp',alt:'Акустическая гитара в тени пальмы'},
+      {img:'cases/3d/hawaiian-island/beach-chair.webp',alt:'Полосатый шезлонг у кромки воды'},
+      {img:'cases/3d/hawaiian-island/campfire.webp',alt:'Костёр и шезлонг рядом с фургоном',position:'66%'},
+    ]},
+    'forest-road':{type:'stack',mobileRatio:4/3,frames:[
+      {img:'cases/3d/forest-road/forest-light.webp',alt:'Лесная дорога и река при дневном свете'},
+      {img:'cases/3d/forest-road/forest-night.webp',alt:'Дорога и река в синем свете ночи'},
+      {img:'cases/3d/forest-road/road-light.webp',alt:'Участок дороги с поваленным деревом днём'},
+      {img:'cases/3d/forest-road/road-night.webp',alt:'Тот же участок лесной дороги ночью'},
+      {img:'cases/3d/forest-road/river-light.webp',alt:'Дневной свет на воде у лесного берега'},
+      {img:'cases/3d/forest-road/river-night.webp',alt:'Ночной вид на реку и ели'},
+    ]},
+    'donuts':{type:'stack',mobileRatio:4/3,frames:[
+      {img:'cases/3d/donuts/donuts.webp',alt:'Тарелка пончиков с разноцветной глазурью'},
+      {img:'cases/3d/donuts/glaze.webp',alt:'Розовая и мятная глазурь крупным планом'},
+      {img:'cases/3d/donuts/sprinkles.webp',alt:'Шоколадные и розовые пончики с посыпкой сверху'},
     ]},
     'listy':{type:'scrubber',link:'https://my.listy-app.com',linkText:'Попробовать Listy',groups:[
       {label:'Возможности',   w:1,   slides:[{img:'cases/listy/1.jpg', mobile:'cases/listy/adaptive/1.jpg'}]},
@@ -578,6 +626,9 @@
     const countEl=sec.querySelector('#stackCount');
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const videos=els.map(el=>el.querySelector('video'));
+    videos.forEach((v,i)=>{
+      if(v&&frames[i].rate)v.defaultPlaybackRate=v.playbackRate=frames[i].rate;
+    });
     let active=0,poses=[],current,animation=0,frameHeight;
     let stageWidth,stageHeight;
 

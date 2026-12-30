@@ -12,3 +12,6 @@ cases/**/*.png
 /preview/JAPAN VIBE_light.png
 /preview/JAPAN VIBE_night.png
 /cases/JAPAN VIBE/Yugure.mp4
+
+# Видео из папки исходников совпадает с опубликованным cases/robot/video.mp4.
+/cases/NOT A ROBOT/video.mp4
