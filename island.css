@@ -1,0 +1,183 @@
+.case-card[href="#hawaiian-island"] {color:inherit; text-decoration:none}
+.case-card[href="#hawaiian-island"] .case-preview img, #island .island-cover {
+  object-position:50% 64%; transform:none;
+}
+html.island-open {overflow:hidden; overscroll-behavior:none; scroll-behavior:auto}
+#island {
+  --side:24px;
+  --head:clamp(64px,7.5vh,86px);
+  --foot:clamp(84px,9vh,112px);
+  --room:calc(100vh - var(--head) - var(--foot));
+  --frame:min(100vw - 2 * var(--side),var(--room) * 4 / 3,1920px);
+  position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
+  grid-template-columns:var(--frame);
+  grid-template-rows:var(--head) calc(var(--frame) * .75) var(--foot);
+  grid-template-areas:"head" "photo" "foot"; place-content:center;
+  border:none; margin:0; overflow:hidden; overscroll-behavior:contain;
+  background:var(--bg); color:var(--text); font-size:14px;
+  -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;
+}
+@supports (height:100dvh) {
+  #island {--room:calc(100dvh - var(--head) - var(--foot)); height:100dvh}
+}
+#island[open] {display:grid}
+#island::backdrop {background:transparent}
+#island button {
+  appearance:none; border:none; background:none; color:inherit; cursor:pointer;
+  font:500 13px/1.2 'Inter',system-ui,sans-serif; text-align:center;
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  border-radius:24px; min-width:44px; height:44px; padding:0 12px;
+  touch-action:manipulation; transition:background .18s, transform .2s;
+}
+#island button:focus-visible {outline:2px solid #549afa; outline-offset:1px}
+#island button:active {transform:scale(.94)}
+#island svg {
+  display:block; width:19px; height:19px; flex:none;
+  fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round;
+}
+.island-head {
+  grid-area:head; display:grid; grid-template-columns:1fr auto 1fr;
+  align-items:center; gap:8px;
+}
+#island-title {font-size:clamp(16px,1.4vw,21px); letter-spacing:-.035em; font-weight:700}
+#island-title:focus {outline:none}
+.island-back {justify-self:start}
+#island .island-theme {
+  justify-self:end; position:relative; isolation:isolate; color:var(--invt); padding:0;
+}
+.island-theme::before {
+  content:""; position:absolute; inset:5px; background:var(--inv);
+  border-radius:10px; transition:opacity .2s; z-index:-1;
+}
+#island .island-theme svg {width:17px; height:17px}
+.island-window {grid-area:photo; position:relative; z-index:1}
+.island-stage {
+  position:absolute; top:0; left:0; width:100%; height:100%;
+  border-radius:16px; overflow:hidden; isolation:isolate; background:var(--surface);
+  touch-action:pinch-zoom; cursor:pointer; container-type:inline-size;
+}
+#island img, #island video {
+  display:block; width:100%; height:100%; object-fit:cover;
+  pointer-events:none; -webkit-user-drag:none;
+}
+.island-stage img, .island-stage video, .island-pictures, .island-pins {position:absolute; inset:0}
+.island-pictures img {opacity:0; transform:scale(1.055); transition:opacity .32s ease, transform .4s ease}
+.island-pictures img:first-child {opacity:1; transform:none; transition:transform .47s cubic-bezier(.36,.03,.13,1)}
+.island-pictures .current {opacity:1; transform:none; z-index:1}
+.island-pictures img:first-child.current {z-index:0}
+.island-pictures img.under {transition:opacity 0s .33s, transform 0s .33s}
+.island-pictures img.leaving {z-index:2}
+.island-pictures img.reset {transition:none}
+.island-stage video, .island-cover {opacity:0; z-index:3; transition:opacity .2s linear}
+#island.intro video {opacity:1}
+#island.intro .island-pictures {visibility:hidden}
+/* В WebKit встроенный poster иногда исчезает ещё до первого декодированного кадра. */
+#island.intro .island-cover {opacity:1; transition:none}
+#island.intro video.playing + .island-cover {opacity:0; transition:opacity .08s linear}
+.island-pins {pointer-events:none; z-index:2; animation:island-in .3s .23s both}
+#island .island-pin {
+  position:absolute; margin:-22px 0 0 -22px; width:44px; padding:0; pointer-events:auto;
+}
+.island-pin::before, .island-pin::after {
+  content:""; position:absolute; border-radius:50%; pointer-events:none;
+}
+.island-pin::before {
+  inset:10px; background:#15192245; box-shadow:0 2px 6px #0003; border:1px solid #fffc;
+  backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px); transition:transform .23s,background .23s;
+}
+.island-pin::after {inset:18px; background:white; box-shadow:0 1px 3px #0004}
+.island-pin span {
+  position:absolute; bottom:100%; pointer-events:none; white-space:nowrap;
+  border-radius:8px; background:#101014eb; color:white; padding:7px 10px;
+  font-size:12px; opacity:0; transform:translateY(4px);
+  transition:opacity .18s, transform .18s;
+}
+.island-pin:focus-visible span {opacity:1; transform:none}
+@container (max-width:470px) {
+  .island-pin::before {inset:12px}
+  .island-pin::after {inset:19px}
+  #island .island-pin:nth-child(3) {left:79%!important; top:49%!important}
+  #island .island-pin:nth-child(4) {left:56%!important}
+  #island .island-pin:nth-child(5) {top:66%!important}
+}
+.island-foot {grid-area:foot; display:grid; align-items:center}
+#island .island-skip {display:none; justify-self:end}
+#island.intro .island-skip {display:flex}
+#island.intro .island-pins, #island.intro .island-tools {display:none}
+.island-tools {
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+  gap:10px; animation:island-in .3s .08s both;
+}
+@keyframes island-in {from {opacity:0; transform:translateY(4px)} to {opacity:1; transform:none}}
+.island-nav, .island-thumbs, .island-actions {display:flex; align-items:center; gap:4px}
+.island-actions {justify-content:flex-end}
+#island .island-nav button {padding:0; border:1px solid var(--border)}
+#island .island-nav button[aria-disabled=true] {opacity:.5; cursor:default}
+.island-label {display:grid; gap:4px; min-width:92px; text-align:center}
+.island-label b {font-weight:500; letter-spacing:-.02em}
+.island-label small {color:var(--muted2); font-variant-numeric:tabular-nums; font-size:12px; letter-spacing:.03em}
+.island-thumbs {justify-content:center; gap:2px}
+#island .island-thumb {
+  position:relative; padding:4px; border-radius:11px;
+  width:clamp(48px,calc(var(--frame) * .068),76px); min-width:0;
+  height:clamp(43px,calc(var(--frame) * .052),58px);
+}
+.island-thumb img {opacity:.62; border-radius:7px; transition:opacity .18s, transform .2s}
+.island-thumb::after {
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  box-shadow:inset 0 0 0 2px var(--text); opacity:0; transform:scale(.86);
+  transition:opacity .18s, transform .23s;
+}
+.island-thumb[aria-pressed=true] img, .island-thumb[aria-pressed=true]::after {opacity:1; transform:none}
+#island .island-map[aria-pressed=true] {background:var(--tag)}
+@media (hover:hover) {
+  #island :is(.island-nav button,.island-back,.island-skip,.island-actions button):hover {background:var(--tag)}
+  #island .island-theme:hover::before {opacity:.78}
+  .island-thumb:hover img {opacity:1; transform:translateY(-2px)}
+  .island-pin:hover span {opacity:1; transform:none}
+  .island-pin:hover::before {transform:scale(1.2); background:#1119}
+}
+@media (max-width:950px), (max-height:830px) {
+  #island {--side:16px; --head:60px; --foot:78px}
+  .island-replay span {display:none}
+}
+@media (max-width:775px), (max-height:675px) {
+  .island-actions span {display:none}
+  .island-tools {grid-template-columns:1fr auto auto}
+  .island-label {min-width:76px}
+}
+@media (max-width:660px), (max-height:595px) {
+  #island {--side:12px; --head:60px; --foot:174px}
+  .island-stage {border-radius:12px}
+  .island-tools {grid-template-columns:100%; gap:9px}
+  .island-nav {justify-content:space-between}
+  .island-label {display:flex; align-items:baseline; gap:12px}
+  .island-label b {font-size:15px}
+  .island-thumbs {gap:0}
+  #island .island-thumb {width:16.66%; max-width:76px; height:clamp(44px,13vw,56px)}
+  .island-actions {justify-content:center; gap:8px}
+  .island-actions span {display:block}
+  #island .island-skip {align-self:start; justify-self:center; margin-top:12px}
+}
+@media (max-width:480px) {
+  .island-back span {display:none}
+  #island .island-back {padding:0}
+}
+/* На телефоне в горизонтальной ориентации оставляем всю высоту фильму. */
+@media (max-height:595px) and (min-aspect-ratio:3/2) {
+  #island {
+    --frame:min(100vw - 152px, (100vh - 16px) * 4 / 3);
+    grid-template-columns:68px var(--frame) 68px;
+    grid-template-rows:calc(var(--frame) * .75);
+    grid-template-areas:"head photo foot";
+  }
+  .island-head {grid-template-columns:auto; grid-template-rows:auto 1fr auto; justify-items:center}
+  #island-title {writing-mode:vertical-rl; transform:rotate(180deg); font-size:14px}
+  .island-back span, .island-actions span, .island-label, .island-thumbs {display:none}
+  #island .island-back, #island .island-theme {justify-self:center; padding:0}
+  .island-tools, .island-nav, .island-actions {display:flex; flex-direction:column; gap:8px}
+  #island .island-skip {font-size:0; gap:0; justify-self:center; align-self:center; margin:0}
+}
+@media (prefers-reduced-motion:reduce) {
+  #island *, #island *::before, #island *::after {transition:none!important; animation:none!important}
+}

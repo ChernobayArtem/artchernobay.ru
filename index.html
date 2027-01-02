@@ -476,6 +476,8 @@
       .sk-cases{grid-template-columns:1fr}
     }
   </style>
+  <link rel="stylesheet" href="island.css">
+  <script defer src="island.js"></script>
 </head>
 <body class="loading">
 
@@ -719,7 +721,10 @@ let currentList=[];    // текущий отфильтрованный спис
 let loadedCount=0;     // сколько уже показано
 
 function makeCard(c,tab,delay){
-  return `<div class="case-card reveal" style="transition-delay:${delay}s" onclick="openCase('${c.slug}')">
+  const island=c.slug==='hawaiian-island'&&document.getElementById('island');
+  if(island)c={...c,img:island.dataset.cover};
+  const start=island?'a href="#hawaiian-island" aria-haspopup="dialog"':`div onclick="openCase('${c.slug}')"`;
+  return `<${start} class="case-card reveal" style="transition-delay:${delay}s">
     <div class="case-preview${c.wide?' case-preview-wide':''}" style="background:${theme==='dark'?c.dbg:c.lbg}">
       ${c.vid?`<video src="${c.vid}" autoplay loop muted playsinline preload="auto"${c.rate?` data-rate="${c.rate}"`:''} style="width:100%;height:100%;object-fit:cover;display:block;"></video>`:c.imgNight?`<img src="${c.img}" alt="${c.title}" class="rd-img rd-day"><img src="${c.imgNight}" alt="" aria-hidden="true" class="rd-img rd-night">`:c.img?`<img src="${c.img}" alt="${c.title}" style="width:100%;height:100%;object-fit:cover;display:block;">`:`<span class="case-preview-lbl" style="color:${theme==='dark'?'rgba(255,255,255,0.18)':'rgba(0,0,0,0.13)'}">${c.title.toUpperCase()}</span>`}
     </div>
@@ -730,7 +735,7 @@ function makeCard(c,tab,delay){
       </div>
       ${tab==='all'?`<span class="case-tag">${c.cat==='mobile'?'Мобилка':'3D · Blender'}</span>`:''}
     </div>
-  </div>`;
+  </${island?'a':'div'}>`;
 }
 
 function revealNewCards(grid){
@@ -842,7 +847,11 @@ function toggleTheme(){
   localStorage.setItem('theme',theme);
   document.documentElement.setAttribute('data-theme',theme==='dark'?'dark':'');
   document.getElementById('themeIcon').className=theme==='dark'?'ti ti-sun':'ti ti-moon';
-  renderCases(activeTab);
+  // Сохраняем подгруженные карточки и позицию возврата из галереи.
+  document.querySelectorAll('#casesGrid .case-preview').forEach((preview,i)=>{
+    const c=currentList[i];
+    preview.style.backgroundColor=theme==='dark'?c.dbg:c.lbg;
+  });
 }
 
 function openCase(slug){window.location.href='case.html#'+slug;}
@@ -1040,7 +1049,7 @@ function initLogo(){
 /* Прелоадер */
 (function(){
   // если пришли с кейса — не показываем анимацию, просто быстрый fade
-  if(sessionStorage.getItem('skipPreloader')){
+  if(location.hash==='#hawaiian-island'||sessionStorage.getItem('skipPreloader')){
     sessionStorage.removeItem('skipPreloader');
     const pre=document.getElementById('preloader');
     pre.style.transition='opacity .28s ease';
